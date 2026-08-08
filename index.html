@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configure OpenCode with Local LM Studio on Ubuntu 24.04</title>
+  <style>
+    :root {
+      --bg: #f8f9fa; --card: #ffffff; --text: #212529; --code-bg: #1e1e1e;
+      --code-text: #d4d4d4; --accent: #0d6efd; --success: #198754; --warn: #ffc107;
+    }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6; color: var(--text); background: var(--bg);
+      margin: 0; padding: 20px; max-width: 920px; margin-left: auto; margin-right: auto;
+    }
+    h1 { text-align: center; margin-bottom: 0.5em; }
+    h2 { margin-top: 1.5em; border-bottom: 2px solid #eee; padding-bottom: 0.3em; }
+    .step { background: var(--card); padding: 20px; margin-bottom: 20px; border-radius: 8px;
+box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .code-block { position: relative; background: var(--code-bg); color: var(--code-text);
+padding: 16px; border-radius: 6px; overflow-x: auto; margin: 12px 0; }
+    .code-block pre { margin: 0; font-family: "Fira Code", "Cascadia Code", Consolas, monospace;
+font-size: 0.95rem; }
+    .copy-btn {
+      position: absolute; top: 8px; right: 8px; background: #444; color: #fff; border: none;
+      padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; transition: 0.2s;
+    }
+    .copy-btn:hover { background: #666; }
+    .copy-btn.copied { background: var(--success); }
+    .file-path {
+      background: #e9ecef; padding: 3px 8px; border-radius: 4px; font-family: monospace;
+      position: relative; display: inline-block; margin: 0 4px;
+    }
+    .note { background: #fff3cd; border-left: 4px solid var(--warn); padding: 12px; margin: 12px
+0; border-radius: 4px; }
+    .success { background: #d4edda; border-left: 4px solid var(--success); padding: 12px; margin:
+12px 0; border-radius: 4px; }
+    code { background: #e9ecef; padding: 2px 5px; border-radius: 3px; font-family: monospace; }
+    ul { padding-left: 1.2em; }
+    li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+
+  <h1>🛠️ Configure OpenCode with Local LM Studio on Ubuntu 24.04</h1>
+  <p style="text-align:center; color:#666;">Step-by-step guide to routing <code>opencode</code>
+through a locally hosted <code>qwen/qwen3.6-27b</code> model.</p>
+
+  <div class="step">
+    <h2>Step 1: Install & Prepare LM Studio</h2>
+    <ol>
+      <li>Download the latest Linux build from <a href="https://lmstudio.ai"
+target="_blank">lmstudio.ai</a>.</li>
+      <li>Make it executable and launch:</li>
+    </ol>
+    <div class="code-block">
+      <button class="copy-btn" onclick="copyText(this)">Copy</button>
+      <pre>chmod +x lmstudio-linux-x64.AppImage
+./lmstudio-linux-x64.AppImage</pre>
+    </div>
+    <p>Once open, navigate to the <strong>🔍 Search</strong> tab, paste
+<code>qwen/qwen3.6-27b</code>, and download a quantized version (e.g., <code>Q4_K_M</code>) that
+fits your RAM/VRAM.</p>
+    <div class="note">
+      ⚠️ <strong>Model ID Note:</strong> LM Studio may list the exact identifier as
+<code>Qwen3-27B</code> or similar. Copy the exact string shown in LM Studio's model list for Step
+3.
+    </div>
+  </div>
+
+  <div class="step">
+    <h2>Step 2: Start the Local Server</h2>
+    <ol>
+      <li>Go to the <strong>🔄 Local Server</strong> tab in LM Studio.</li>
+      <li>Select your downloaded model from the dropdown.</li>
+      <li>Set <strong>Context Length</strong> to at least <code>8192</code> (or higher if your
+model supports it).</li>
+      <li>Ensure <strong>CORS</strong> is enabled (default: <code>*</code>).</li>
+      <li>Click <strong>Start Server</strong>.</li>
+    </ol>
+    <p>The server will expose an OpenAI-compatible endpoint at:</p>
+    <div class="code-block">
+      <button class="copy-btn" onclick="copyText(this)">Copy</button>
+      <pre>http://localhost:1234/v1</pre>
+    </div>
+    <div class="success">✅ Leave this window open. LM Studio will keep the model loaded in
+memory.</div>
+  </div>
+
+  <div class="step">
+    <h2>Step 3: Configure OpenCode</h2>
+    <ol>
+      <li>Open a terminal and create the config directory if it doesn't exist:</li>
+    </ol>
+    <div class="code-block">
+      <button class="copy-btn" onclick="copyText(this)">Copy</button>
+      <pre>mkdir -p ~/.opencode</pre>
+    </div>
+    <ol start="2">
+      <li>Open the configuration file:</li>
+    </ol>
+    <div class="code-block">
+      <button class="copy-btn" onclick="copyText(this)">Copy</button>
+      <pre>nano ~/.opencode/config.json</pre>
+    </div>
+    <ol start="3">
+      <li>Paste the following JSON structure. Adjust the <code>model</code> field if LM Studio
+shows a slightly different identifier.</li>
+    </ol>
+    <div class="code-block">
+      <button class="copy-btn" onclick="copyText(this)">Copy</button>
+      <pre>{
+  "provider": "openai",
+  "model": "qwen/qwen3.6-27b",
+  "base_url": "http://localhost:1234/v1",
+  "api_key": "lm-studio"
+}</pre>
+    </div>
+    <ol start="4">
+      <li>Save and exit: <code>Ctrl+O</code> → <code>Enter</code> → <code>Ctrl+X</code>.</li>
+    </ol>
+    <div class="note">
+      🔑 <strong>API Key:</strong> LM Studio accepts <code>lm-studio</code> as a dummy key for
+local auth. OpenCode requires a key field to initialize the OpenAI client.
+    </div>
+  </div>
+
+  <div class="step">
+    <h2>Step 4: Verify & Run</h2>
+    <ol>
+      <li>Test the connection by running OpenCode in a new terminal:</li>
+    </ol>
+    <div class="code-block">
+      <button class="copy-btn" onclick="copyText(this)">Copy</button>
+      <pre>opencode</pre>
+    </div>
+    <ol start="2">
+      <li>Ask a simple prompt like <code>What model am I running?</code>.</li>
+      <li>If you see a response, the pipeline is active. If you get a <code>404</code> or
+<code>connection refused</code>, verify:</li>
+    </ol>
+    <ul>
+      <li>LM Studio server is running on port <code>1234</code></li>
+      <li>The model name in <code>config.json</code> exactly matches LM Studio's dropdown</li>
+      <li>Ubuntu's firewall isn't blocking localhost: <code>sudo ufw allow 1234/tcp</code></li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <h2>🔧 Troubleshooting & Tips</h2>
+    <ul>
+      <li><strong>Out of Memory:</strong> Reduce context length in LM Studio or switch to a
+<code>Q3_K_S</code> quantization.</li>
+      <li><strong>Config Path:</strong> If OpenCode doesn't read the file, try the XDG standard
+path: <span class="file-path" onclick="copyPath(this)">~/.config/opencode/config.json</span></li>
+      <li><strong>Auto-start LM Studio:</strong> Create a systemd user service or run <code>nohup
+./lmstudio-linux-x64.AppImage &</code> in a detached terminal.</li>
+    </ul>
+  </div>
+
+  <script>
+    async function copyText(btn) {
+      const code = btn.parentElement.querySelector('pre').innerText;
+      try {
+        await navigator.clipboard.writeText(code);
+        const original = btn.innerText;
+        btn.innerText = 'Copied!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.innerText = original;
+          btn.classList.remove('copied');
+        }, 1500);
+      } catch (err) {
+        console.error('Copy failed:', err);
+        alert('Failed to copy. Please select and copy manually.');
+      }
+    }
+
+    async function copyPath(el) {
+      try {
+        await navigator.clipboard.writeText(el.innerText);
+        const original = el.innerText;
+        el.innerText = '✓ Copied';
+        el.style.background = '#d4edda';
+        setTimeout(() => {
+          el.innerText = original;
+          el.style.background = '#e9ecef';
+        }, 1500);
+      } catch (err) {
+        console.error('Copy failed:', err);
+      }
+    }
+  </script>
+</body>
+</html>
